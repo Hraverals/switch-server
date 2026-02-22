@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  nickname  String
+  password  String
+  
+  isDeleted Boolean  @default(false)               // Soft Delete
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // 관계
+  stat         UserStat?
+  refreshToken RefreshToken?
+}
+
+// User와 1:1 관계 (PK를 userId로 공유)
+model UserStat {
+  userId        String @id
+  user          User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  totalGames    Int    @default(0)
+  totalWins     Int    @default(0)
+  totalTags     Int    @default(0)
+  totalSwitches Int    @default(0)
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
